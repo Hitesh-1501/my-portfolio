@@ -9,6 +9,7 @@ import Container from "../components/Container";
 import HeroStats from "../components/HeroStats";
 import PhoneMockup from "../components/PhoneMockup";
 import FloatingParticles from "../components/FloatingParticles";
+import { personalInfo } from "../data/portfolioData";
 
 import resumeFile from "/hitesh_resume.pdf"; 
 
@@ -156,9 +157,9 @@ const Hero = () => {
               className="flex gap-3.5 mt-8"
             >
               {[
-                { icon: <FaGithub />, url: "https://github.com" },
-                { icon: <FaLinkedin />, url: "https://linkedin.com" },
-                { icon: <SiLeetcode />, url: "https://leetcode.com" }
+                { icon: <FaGithub />, url: personalInfo.github },
+                { icon: <FaLinkedin />, url: personalInfo.linkedin },
+                { icon: <SiLeetcode />, url: personalInfo.leetcode }
               ].map((platform, idx) => (
                 <a
                   key={idx}

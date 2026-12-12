@@ -116,7 +116,7 @@ const Contact = () => {
             </motion.a>
 
             <motion.a 
-              href = {`${import.meta.env.BASE_URL}hitesh_resume.png`}
+              href={`${import.meta.env.BASE_URL}hitesh_resume.pdf`}
               target="_blank"
               rel="noreferrer"
               whileHover={{ y: -4, scale: 1.02, backgroundColor: "rgba(255,255,255,0.06)", borderColor: "rgba(255,255,255,0.25)" }}
@@ -240,7 +240,7 @@ const Contact = () => {
               </p>
             </div>
             <a 
-              href="/hitesh_resume.pdf"
+              href={`${import.meta.env.BASE_URL}hitesh_resume.pdf`}
               download="hitesh_resume.pdf"
               onClick={() => showToast("Resume Download Started")}
               className="px-6 py-3 bg-white/[0.02] hover:bg-white/[0.05] border border-white/10 hover:border-white/20 text-white text-xs font-black uppercase tracking-wider rounded-xl transition-all duration-200 flex items-center justify-center gap-2 shrink-0 group/dl"

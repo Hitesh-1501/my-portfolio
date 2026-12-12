@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
 
 const stats = [
   { numericTarget: 7, suffix: "+", title: "Projects" },
