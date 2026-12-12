@@ -8,6 +8,8 @@ on:
   pull_request:
     branches:
       - main
+  schedule:
+    - cron: '17 */6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -33,6 +35,13 @@ jobs:
 
       - name: Lint project
         run: npm run lint
+
+      - name: Refresh developer statistics
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: node scripts/update-developer-stats.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          STATS_URL: https://hitesh-1501.github.io/my-portfolio/developer-stats.json
 
       - name: Build project
         run: npm run build

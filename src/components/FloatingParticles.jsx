@@ -1,7 +1,7 @@
 import { memo, useMemo } from "react";
 import { motion } from "framer-motion";
 
-const FloatingParticles = memo(({ count = 20 }) => {
+const FloatingParticles = memo(({ count = 20, active = true }) => {
   const particles = useMemo(() => {
     return Array.from({ length: count }, (_, i) => ({
       id: i,
@@ -31,14 +31,14 @@ const FloatingParticles = memo(({ count = 20 }) => {
             // GPU-accelerate each particle
             willChange: "transform, opacity",
           }}
-          animate={{
+          animate={active ? {
             y: [0, p.moveY, 0],
             x: [0, p.moveX, 0],
             opacity: [0.1, 0.5, 0.1],
-          }}
+          } : { y: 0, x: 0, opacity: 0.1 }}
           transition={{
-            duration: p.duration,
-            repeat: Infinity,
+            duration: active ? p.duration : 0.2,
+            repeat: active ? Infinity : 0,
             ease: "easeInOut",
           }}
         />

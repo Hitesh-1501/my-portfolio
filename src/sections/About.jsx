@@ -2,11 +2,11 @@ import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 
 const timelineData = [
-  { year: "2021", title: "Started Diploma" },
-  { year: "2024", title: "Built Android Projects" },
-  { year: "2025", title: "Started Kotlin & Firebase Projects" },
-  { year: "2026", title: "Hackathons & AI Projects" },
-  { year: "2027", title: "Expected Graduation" }
+  { year: "2021", title: "Started Diploma in Computer Engineering" },
+  { year: "2024", title: "Completed Diploma & Began B.Tech" },
+  { year: "2025", title: "Advanced Android Development with Kotlin & Firebase" },
+  { year: "2026", title: "Android Projects, AI Integration & Hackathons" },
+  { year: "2027", title: "Expected B.Tech Graduation" }
 ];
 
 const focusChips = [
@@ -15,7 +15,7 @@ const focusChips = [
   "Firebase",
   "AI-Powered Apps",
   "Problem Solving",
-  "UI/UX Design"
+  "Flutter & Dart"
 ];
 
 const About = () => {
@@ -54,11 +54,17 @@ const About = () => {
     visible: { opacity: 1, x: 0, transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } }
   };
 
+  const outerCardHover = {
+    y: -5,
+    borderColor: "rgba(61,220,132,0.55)",
+    boxShadow: "0 25px 60px -15px rgba(0,0,0,0.7), 0 0 26px rgba(61,220,132,0.14)"
+  };
+
   return (
     <section 
       id="about" 
       ref={containerRef}
-      className="min-h-screen py-32 px-6 max-w-7xl mx-auto relative overflow-hidden flex flex-col justify-center border-t border-white/5 bg-[#0b1120]"
+      className="min-h-screen py-32 px-6 lg:px-12 max-w-7xl mx-auto relative overflow-hidden flex flex-col justify-center border-t border-white/5 bg-[#0b1120]"
     >
       
       <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[#3DDC84]/[0.02] blur-[150px] rounded-full pointer-events-none -z-10" />
@@ -101,11 +107,7 @@ const About = () => {
          
           <motion.div
             variants={fadeInLeft}
-            whileHover={{ 
-              y: -5, 
-              borderColor: "rgba(61,220,132,0.3)",
-              boxShadow: "0 25px 60px -15px rgba(0,0,0,0.7), 0 0 30px rgba(61,220,132,0.05)"
-            }}
+            whileHover={outerCardHover}
             className="backdrop-blur-md bg-slate-900/40 border border-white/[0.06] rounded-3xl p-6 md:p-8 transition-all duration-400 shadow-2xl relative overflow-hidden group"
           >
           
@@ -117,14 +119,10 @@ const About = () => {
             </h3>
             <div className="text-slate-400 text-sm md:text-base space-y-4 leading-relaxed font-semibold">
               <p>
-                My journey into software development started during my diploma when I explored web development. 
-                While it helped me understand development fundamentals, I discovered my real interest when I built 
-                and ran my first Android application on a physical device.
+                My journey into software development began during my Diploma in Computer Engineering, where I explored programming and web development fundamentals. Building and running my first Android application on a physical device sparked my interest in mobile application development.
               </p>
               <p>
-                Seeing an application come to life on a smartphone inspired me to focus on Android development. 
-                Since then, I have been continuously learning modern Android technologies, building real-world projects, 
-                improving UI/UX design skills, and exploring AI-powered mobile experiences.
+                Since then, I have focused on building native Android applications using Kotlin, Jetpack Compose, MVVM architecture, and Firebase. Through hands-on projects, I have gained practical experience in offline-first applications, REST API integration, software testing, and development workflows while continuing to strengthen my Python and problem-solving skills.
               </p>
             </div>
           </motion.div>
@@ -132,11 +130,7 @@ const About = () => {
          
           <motion.div
             variants={cardFadeUp}
-            whileHover={{ 
-              y: -5, 
-              borderColor: "rgba(61,220,132,0.2)",
-              boxShadow: "0 25px 60px -15px rgba(0,0,0,0.7)"
-            }}
+            whileHover={outerCardHover}
             className="backdrop-blur-md bg-slate-900/40 border border-white/[0.06] rounded-3xl p-6 md:p-8 transition-all duration-400 shadow-2xl"
           >
             <h3 className="text-xl font-extrabold text-white mb-10 tracking-tight flex items-center gap-2">
@@ -180,32 +174,38 @@ const About = () => {
          
           <motion.div
             variants={fadeInRight}
-            whileHover={{ y: -5, borderColor: "rgba(56,189,248,0.3)" }}
+            whileHover={outerCardHover}
             className="backdrop-blur-md bg-slate-900/40 border border-white/[0.06] rounded-3xl p-6 md:p-8 transition-all duration-400 shadow-2xl relative overflow-hidden group"
           >
             <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-cyan-500/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
             
             <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400 mb-4">Education</h3>
             <h4 className="text-lg md:text-xl font-black text-white leading-snug">
-              B.Tech Computer Science & Engineering <br />
-              <span className="text-cyan-400 font-extrabold text-sm tracking-wider bg-cyan-500/5 border border-cyan-500/10 rounded-md px-2 py-0.5 inline-block mt-2">
-                AIML SPECIALIZATION
+              B.Tech in Computer Science &amp; Engineering <br />
+              <span className="text-cyan-400 font-extrabold text-xs md:text-sm tracking-wider bg-cyan-500/5 border border-cyan-500/10 rounded-md px-2 py-0.5 inline-block mt-2 max-w-full">
+                Artificial Intelligence &amp; Machine Learning
               </span>
             </h4>
             <p className="text-slate-400 font-bold text-sm mt-4 leading-relaxed">
               G.H. Raisoni College of Engineering and Management, Jalgaon
             </p>
             
-            <div className="mt-6 pt-5 border-t border-white/[0.04] flex justify-between items-center text-xs font-mono font-bold tracking-wider">
-              <span className="text-slate-500">GRADUATION STATUS</span>
-              <span className="text-[#3DDC84] bg-[#3DDC84]/5 px-2 py-1 rounded-md border border-[#3DDC84]/10">EXPECTED 2027</span>
+            <div className="mt-6 pt-5 border-t border-white/[0.04] grid grid-cols-2 gap-3 text-[10px] sm:text-xs font-mono font-bold tracking-wider">
+              <div className="flex flex-col items-start gap-2">
+                <span className="text-slate-500">CURRENT CGPA</span>
+                <span className="text-[#3DDC84] bg-[#3DDC84]/5 px-2 py-1 rounded-md border border-[#3DDC84]/10">9.06 / 10</span>
+              </div>
+              <div className="flex flex-col items-end gap-2 text-right">
+                <span className="text-slate-500">GRADUATION STATUS</span>
+                <span className="text-[#3DDC84] bg-[#3DDC84]/5 px-2 py-1 rounded-md border border-[#3DDC84]/10">EXPECTED 2027</span>
+              </div>
             </div>
           </motion.div>
 
           
           <motion.div
             variants={fadeInRight}
-            whileHover={{ y: -5, borderColor: "rgba(61,220,132,0.2)" }}
+            whileHover={outerCardHover}
             className="backdrop-blur-md bg-slate-900/40 border border-white/[0.06] rounded-3xl p-6 md:p-8 transition-all duration-400 shadow-2xl"
           >
             <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400 mb-5">Current Focus</h3>
@@ -239,11 +239,7 @@ const About = () => {
           
           <motion.div
             variants={fadeInRight}
-            whileHover={{ 
-              y: -5, 
-              borderColor: "rgba(61,220,132,0.2)",
-              boxShadow: "0 25px 60px -15px rgba(0,0,0,0.7)"
-            }}
+            whileHover={outerCardHover}
             className="backdrop-blur-md bg-slate-900/40 border border-white/[0.06] rounded-3xl p-6 md:p-8 transition-all duration-400 shadow-2xl space-y-6"
           >
             <div>

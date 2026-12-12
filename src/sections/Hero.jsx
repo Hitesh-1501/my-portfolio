@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import { TypeAnimation } from "react-type-animation";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import { SiLeetcode } from "react-icons/si";
@@ -11,10 +11,21 @@ import PhoneMockup from "../components/PhoneMockup";
 import FloatingParticles from "../components/FloatingParticles";
 import { personalInfo } from "../data/portfolioData";
 
-import resumeFile from "/hitesh_resume.pdf"; 
+const resumeFile = `${import.meta.env.BASE_URL}hitesh_resume.pdf`;
 
 const Hero = () => {
+  const sectionRef = useRef(null);
+  const isInView = useInView(sectionRef, { amount: 0.1 });
+  const reduceMotion = useReducedMotion();
+  const [isTabVisible, setIsTabVisible] = useState(!document.hidden);
   const [downloadState, setDownloadState] = useState("idle");
+  const heroActive = isInView && isTabVisible && !reduceMotion;
+
+  useEffect(() => {
+    const updateVisibility = () => setIsTabVisible(!document.hidden);
+    document.addEventListener("visibilitychange", updateVisibility);
+    return () => document.removeEventListener("visibilitychange", updateVisibility);
+  }, []);
 
   const triggerDownloadAnimation = () => {
     setDownloadState("downloading");
@@ -28,14 +39,14 @@ const Hero = () => {
   };
 
   return (
-    <section className="min-h-screen relative overflow-hidden flex items-center pt-28 md:pt-36">
+    <section ref={sectionRef} className="min-h-screen relative overflow-hidden flex items-center pt-28 md:pt-36">
       
       <div className="absolute inset-0 pointer-events-none overflow-hidden z-0 bg-[#0b1120]">
-        <div className="absolute top-[-15%] left-[-10%] w-[650px] h-[650px] rounded-full bg-[#3DDC84]/10 blur-[130px] animate-mesh-1" />
-        <div className="absolute bottom-[-10%] right-[-5%] w-[650px] h-[650px] rounded-full bg-cyan-500/10 blur-[150px] animate-mesh-2" />
+        <div className="absolute top-[-15%] left-[-10%] w-[650px] h-[650px] rounded-full bg-[#3DDC84]/10 blur-[130px] animate-mesh-1" style={{ animationPlayState: heroActive ? "running" : "paused" }} />
+        <div className="absolute bottom-[-10%] right-[-5%] w-[650px] h-[650px] rounded-full bg-cyan-500/10 blur-[150px] animate-mesh-2" style={{ animationPlayState: heroActive ? "running" : "paused" }} />
       </div>
 
-      <FloatingParticles count={30} />
+      <FloatingParticles count={30} active={heroActive} />
 
       <Container>
         <motion.div 
@@ -49,7 +60,7 @@ const Hero = () => {
               initial={{ opacity: 0, x: -15 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.3 }}
-              className="text-[#3DDC84] uppercase tracking-[0.4em] text-xs font-black"
+              className="text-[#3DDC84] uppercase tracking-[0.28em] min-[380px]:tracking-[0.4em] text-xs font-black"
             >
               Welcome To My Portfolio
             </motion.p>
@@ -73,21 +84,22 @@ const Hero = () => {
               transition={{ delay: 0.5 }}
               className="mt-3 h-8"
             >
-              <TypeAnimation
-                sequence={[
-                  "Android Developer",
-                  1800,
-                  "Jetpack Compose Expert",
-                  1800,
-                  "Firebase Integrator",
-                  1800,
-                  "Kotlin Enthusiast",
-                  1800,
-                ]}
-                wrapper="span"
-                repeat={Infinity}
-                className="text-xl md:text-2xl font-extrabold text-slate-300 tracking-wide"
-              />
+              {heroActive ? (
+                <TypeAnimation
+                  sequence={[
+                    "Android Developer", 1800,
+                    "Kotlin Developer", 1800,
+                    "Jetpack Compose Developer", 1800,
+                    "Python Developer", 1800,
+                    "Software Developer", 1800,
+                  ]}
+                  wrapper="span"
+                  repeat={Infinity}
+                  className="text-lg min-[380px]:text-xl md:text-2xl font-extrabold text-slate-300 tracking-wide whitespace-nowrap"
+                />
+              ) : (
+                <span className="text-lg min-[380px]:text-xl md:text-2xl font-extrabold text-slate-300 tracking-wide whitespace-nowrap">Android Developer</span>
+              )}
             </motion.div>
 
             <motion.p 
@@ -96,7 +108,7 @@ const Hero = () => {
               transition={{ delay: 0.6 }}
               className="text-sm md:text-base text-slate-400 mt-5 leading-relaxed max-w-xl font-medium"
             >
-              Final-year Computer Science student specializing in building production-ready Android apps with Kotlin, Jetpack Compose, Firebase, and AI-powered workflows.
+              Computer Science &amp; Engineering (AI &amp; ML) student and Android Developer building reliable mobile apps with Kotlin, Jetpack Compose, MVVM, Firebase, and REST APIs, with hands-on Python experience.
             </motion.p>
 
             <motion.div 
@@ -166,6 +178,7 @@ const Hero = () => {
                   href={platform.url}
                   target="_blank"
                   rel="noreferrer"
+                  aria-label={`${["GitHub", "LinkedIn", "LeetCode"][idx]} profile`}
                   className="w-10 h-10 rounded-xl bg-white/[0.02] border border-white/5 flex items-center justify-center text-lg text-slate-400 hover:border-[#3DDC84] hover:text-[#3DDC84] hover:bg-[#3DDC84]/5 hover:-translate-y-1 transition-all duration-300"
                 >
                   {platform.icon}
@@ -173,7 +186,7 @@ const Hero = () => {
               ))}
             </motion.div>
 
-            <HeroStats />
+            <HeroStats active={heroActive} />
           </div>
 
           <div className="relative flex items-center justify-center lg:mt-0 mt-10">
