@@ -1,5 +1,7 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
+import { FiExternalLink } from "react-icons/fi";
+import { SiAndroid, SiFirebase, SiFigma, SiFlutter, SiKotlin } from "react-icons/si";
 
 const hackathons = [
   {
@@ -49,25 +51,45 @@ const certifications = [
     title: "Android Development with Kotlin",
     platform: "Udemy",
     date: "January 2025",
+    category: "Android Development",
+    icon: SiAndroid,
+    accent: "61,220,132",
     link: "https://www.udemy.com/certificate/UC-ff5fc08e-28d6-49a2-9451-e33f950f31c8/"
   },
   {
     title: "Kotlin Development",
     platform: "Udemy",
     date: "June 2025",
+    category: "Programming Language",
+    icon: SiKotlin,
+    accent: "168,85,247",
     link: "https://www.udemy.com/certificate/UC-3f5009fe-df04-456c-8b27-fc0e4f527001/"
   },
   {
     title: "Android Firebase",
     platform: "Udemy",
     date: "October 2025",
+    category: "Firebase & Android",
+    icon: SiFirebase,
+    accent: "251,191,36",
     link: "https://www.udemy.com/certificate/UC-abdf0a68-f305-4d73-96a1-dea5ed1baec6/"
   },
   {
     title: "UI/UX Design with Figma",
     platform: "Udemy",
     date: "January 2026",
+    category: "UI/UX Design",
+    icon: SiFigma,
+    accent: "244,114,182",
     link: "https://www.udemy.com/certificate/UC-48af99a7-2b2a-450e-8c52-afd37104b1c2/"
+  },
+  {
+    title: "Flutter & Dart Development",
+    platform: "Udemy",
+    category: "Mobile Development",
+    icon: SiFlutter,
+    accent: "56,189,248",
+    link: "https://www.udemy.com/certificate/UC-7dcf0322-049a-4fc0-8d39-44ec7e33b970/"
   }
 ];
 
@@ -125,33 +147,6 @@ const Achievements = () => {
         <motion.p variants={itemVariants} className="text-slate-400 mt-5 text-base md:text-lg leading-relaxed font-semibold max-w-3xl">
           Building skills through real-world projects, hackathons, coding challenges, and continuous learning in Android development, UI/UX design, and software engineering.
         </motion.p>
-      </motion.div>
-
-      <motion.div 
-        variants={containerVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true }}
-        className="grid grid-cols-3 gap-4 mb-24 max-w-3xl w-full"
-      >
-        {[
-          { count: "5+", label: "Hackathons", color: "text-amber-400" },
-          { count: "4+", label: "Certifications", color: "text-purple-400" },
-          { count: "7+", label: "Projects", color: "text-[#3DDC84]" }
-        ].map((stat) => (
-          <motion.div 
-            key={stat.label}
-            variants={{
-              hidden: { opacity: 0, scale: 0.95 },
-              visible: { opacity: 1, scale: 1, transition: { duration: 0.4, ease: "easeOut" } }
-            }}
-            whileHover={{ scale: 1.02, borderColor: "rgba(255,255,255,0.08)" }}
-            className="backdrop-blur-md bg-white/[0.01] border border-white/[0.04] rounded-2xl p-4 text-center transition-colors duration-200"
-          >
-            <span className={`text-2xl md:text-3xl font-black block ${stat.color}`}>{stat.count}</span>
-            <span className="text-xs text-slate-500 font-bold tracking-wide mt-1 block uppercase">{stat.label}</span>
-          </motion.div>
-        ))}
       </motion.div>
 
       <div ref={timelineRef} className="mb-24 relative pl-6 md:pl-10 space-y-12 max-w-5xl">
@@ -221,42 +216,51 @@ const Achievements = () => {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-40px" }}
-          className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full"
+          className="flex flex-wrap justify-center gap-4 w-full"
         >
-          {certifications.map((cert, index) => (
-            <motion.div
-              key={index}
+          {certifications.map((cert) => {
+            const Icon = cert.icon;
+
+            return (
+              <motion.div
+              key={cert.link}
               variants={itemVariants}
               whileHover={{ 
                 y: -5,
-                borderColor: "rgba(61,220,132,0.25)",
-                boxShadow: "0 20px 40px rgba(0,0,0,0.6)"
+                borderColor: `rgba(${cert.accent},0.55)`,
+                boxShadow: `0 20px 40px rgba(0,0,0,0.45), 0 0 26px rgba(${cert.accent},0.14)`
               }}
-              className="backdrop-blur-md bg-slate-900/30 border border-white/[0.05] rounded-2xl p-5 flex flex-col justify-between items-start transition-all duration-300"
+              className="group relative flex w-full flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-br from-slate-900/80 via-slate-900/50 to-[#0c1728] p-5 shadow-xl transition-all duration-300 sm:w-[calc(50%-0.5rem)] lg:w-[calc((100%-2rem)/3)] xl:w-[calc((100%-4rem)/5)]"
             >
-              <div className="w-full">
-                <div className="flex justify-between items-center mb-3">
-                  <span className="text-[10px] font-mono font-black uppercase text-[#3DDC84] bg-[#3DDC84]/5 border border-[#3DDC84]/10 px-2 py-0.5 rounded">
-                    {cert.platform}
-                  </span>
-                  <span className="text-[10px] font-mono font-bold text-slate-500">{cert.date}</span>
+              <div className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full blur-3xl" style={{ backgroundColor: `rgba(${cert.accent},0.09)` }} />
+              <div className="relative flex items-start justify-between gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border" style={{ color: `rgb(${cert.accent})`, borderColor: `rgba(${cert.accent},0.22)`, backgroundColor: `rgba(${cert.accent},0.08)` }}>
+                  <Icon className="h-5 w-5" aria-hidden="true" />
                 </div>
-                <h4 className="text-sm font-extrabold text-slate-200 leading-snug mb-4 h-10 line-clamp-2">
-                  {cert.title}
-                </h4>
+                {cert.date && <span className="pt-1 text-right text-[10px] font-mono font-semibold text-slate-500">{cert.date}</span>}
+              </div>
+
+              <div className="relative mt-5 flex-1">
+                <span className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">{cert.platform}</span>
+                <h4 className="mt-2 text-base font-extrabold leading-snug text-white">{cert.title}</h4>
+                <span className="mt-4 inline-flex rounded-md border px-2.5 py-1 text-[10px] font-bold" style={{ color: `rgb(${cert.accent})`, borderColor: `rgba(${cert.accent},0.2)`, backgroundColor: `rgba(${cert.accent},0.06)` }}>
+                  {cert.category}
+                </span>
               </div>
 
               <a
                 href={cert.link}
                 target="_blank"
                 rel="noreferrer"
-                className="text-xs font-black text-[#3DDC84] hover:underline flex items-center gap-1 group/cert"
+                className="relative mt-6 flex w-full items-center justify-between gap-2 border-t border-white/[0.07] pt-4 text-xs font-black hover:underline"
+                style={{ color: `rgb(${cert.accent})` }}
               >
                 <span>View Credential</span>
-                <span className="inline-block transition-transform group-hover/cert:translate-x-0.5">→</span>
+                <FiExternalLink className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
               </a>
-            </motion.div>
-          ))}
+              </motion.div>
+            );
+          })}
         </motion.div>
       </div>
 

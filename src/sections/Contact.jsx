@@ -1,8 +1,13 @@
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import linkedinLogo from "../assets/images/linkedin.png"; 
-import githubLogo from "../assets/images/github.png";
-import leetcodeLogo from "../assets/images/leetcode.png";
+import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
+import { motion, AnimatePresence, MotionConfig, useReducedMotion } from "framer-motion";
+import { FaLinkedin } from "react-icons/fa";
+import { SiGithub, SiLeetcode } from "react-icons/si";
+import { FiCopy, FiExternalLink, FiMinus, FiPlus, FiX } from "react-icons/fi";
+import { personalInfo } from "../data/portfolioData";
+
+const resumePdf = `${import.meta.env.BASE_URL}hitesh_resume.pdf`;
+const resumeImage = `${import.meta.env.BASE_URL}hitesh_resume.png`;
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -25,16 +30,23 @@ const fadeUpVariants = {
 };
 
 const cardHoverProps = {
-  y: -8,
-  scale: 1.015,
-  borderColor: "rgba(61,220,132,0.3)", 
+  y: -5,
+  scale: 1.005,
+  borderColor: "rgba(61,220,132,0.42)",
   backgroundColor: "rgba(15,23,42,0.65)",
-  boxShadow: "0 30px 60px -15px rgba(0,0,0,0.8), 0 0 35px rgba(61,220,132,0.03)"
+  boxShadow: "0 30px 60px -15px rgba(0,0,0,0.8), 0 0 30px rgba(61,220,132,0.12)"
 };
 
 const Contact = () => {
   const [toastMessage, setToastMessage] = useState("");
   const [indiaTime, setIndiaTime] = useState("");
+  const [resumeOpen, setResumeOpen] = useState(false);
+  const [resumeZoom, setResumeZoom] = useState(100);
+  const closeButtonRef = useRef(null);
+  const previousFocusRef = useRef(null);
+  const dialogRef = useRef(null);
+  const toastTimeoutRef = useRef(null);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     const updateTime = () => {
@@ -54,22 +66,67 @@ const Contact = () => {
     return () => clearInterval(intervalId);
   }, []);
 
+  useEffect(() => {
+    if (!resumeOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setResumeOpen(false);
+      } else if (event.key === "Tab") {
+        const buttons = [...dialogRef.current.querySelectorAll("button:not(:disabled)")];
+        const first = buttons[0];
+        const last = buttons[buttons.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previousFocusRef.current?.focus();
+    };
+  }, [resumeOpen]);
+
+  useEffect(() => () => clearTimeout(toastTimeoutRef.current), []);
+
   const showToast = (message) => {
+    clearTimeout(toastTimeoutRef.current);
     setToastMessage(message);
-    setTimeout(() => setToastMessage(""), 3000);
+    toastTimeoutRef.current = setTimeout(() => setToastMessage(""), 3000);
   };
 
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText("badgujarhitesh1501@gmail.com");
-    showToast("Email Copied Successfully");
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(personalInfo.email);
+      showToast("Email address copied");
+    } catch {
+      showToast("Unable to copy email address");
+    }
+  };
+
+  const openResume = () => {
+    previousFocusRef.current = document.activeElement;
+    setResumeZoom(100);
+    setResumeOpen(true);
   };
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: reduceMotion ? "instant" : "smooth" });
   };
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <section 
         id="contact" 
         className="min-h-screen py-32 px-6 max-w-7xl mx-auto relative overflow-hidden flex flex-col justify-center border-t border-white/5 bg-[#0b1120]"
@@ -95,7 +152,7 @@ const Contact = () => {
               </span>
             </h2>
             <p className="text-slate-400 mt-5 text-base md:text-lg leading-relaxed font-semibold max-w-2xl">
-              I'm currently looking for Android Developer Internship and Android Developer opportunities. Feel free to reach out if you'd like to discuss projects, internships, collaborations, or technology.
+              I'm open to Android Developer internships and opportunities. Have a project, role, or collaboration in mind? Let's talk.
             </p>
           </motion.div>
 
@@ -104,7 +161,7 @@ const Contact = () => {
             className="flex flex-wrap items-center gap-3 mb-16 pb-8 border-b border-white/[0.04]"
           >
             <motion.a 
-              href="mailto:badgujarhitesh1501@gmail.com"
+              href={`mailto:${personalInfo.email}`}
               whileHover={{ y: -4, scale: 1.02, boxShadow: "0 12px 30px rgba(61,220,132,0.35)" }}
               whileTap={{ scale: 0.98 }}
               className="px-5 py-2.5 bg-[#3DDC84] text-black text-xs font-black uppercase tracking-wider rounded-xl transition-all duration-300 flex items-center gap-2"
@@ -115,10 +172,9 @@ const Contact = () => {
               <span>Send Email</span>
             </motion.a>
 
-            <motion.a 
-              href={`${import.meta.env.BASE_URL}hitesh_resume.pdf`}
-              target="_blank"
-              rel="noreferrer"
+            <motion.button
+              type="button"
+              onClick={openResume}
               whileHover={{ y: -4, scale: 1.02, backgroundColor: "rgba(255,255,255,0.06)", borderColor: "rgba(255,255,255,0.25)" }}
               whileTap={{ scale: 0.98 }}
               className="px-5 py-2.5 bg-white/[0.02] border border-white/10 text-white text-xs font-black uppercase tracking-wider rounded-xl transition-all duration-300 flex items-center gap-2"
@@ -127,10 +183,11 @@ const Contact = () => {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
               </svg>
               <span>View Resume</span>
-            </motion.a>
+            </motion.button>
 
             <motion.a 
-              href="https://github.com/Hitesh-1501" 
+              href={personalInfo.github}
+              aria-label="GitHub profile"
               target="_blank" 
               rel="noreferrer"
               whileHover={{ y: -4, scale: 1.1, backgroundColor: "rgba(255,255,255,0.05)" }}
@@ -140,7 +197,8 @@ const Contact = () => {
             </motion.a>
 
             <motion.a 
-              href="https://www.linkedin.com/in/hitesh-badgujar-b5b489346/" 
+              href={personalInfo.linkedin}
+              aria-label="LinkedIn profile"
               target="_blank" 
               rel="noreferrer"
               whileHover={{ y: -4, scale: 1.1, backgroundColor: "rgba(255,255,255,0.05)" }}
@@ -151,11 +209,13 @@ const Contact = () => {
           </motion.div>
 
           <div className="grid md:grid-cols-3 gap-6 items-stretch w-full mb-6">
-            <motion.div 
+            <motion.button
+              type="button"
               variants={fadeUpVariants}
               onClick={handleCopyEmail}
-              whileHover={cardHoverProps}
-              className="backdrop-blur-xl bg-slate-900/40 border border-white/[0.06] rounded-3xl p-6 shadow-2xl transition-all duration-300 cursor-pointer group flex flex-col justify-between min-h-[165px]"
+              whileHover={reduceMotion ? undefined : cardHoverProps}
+              aria-label={`Copy email address ${personalInfo.email}`}
+              className="w-full text-left backdrop-blur-xl bg-slate-900/40 border border-white/[0.06] rounded-3xl p-6 shadow-2xl transition-all duration-300 cursor-pointer group flex flex-col justify-between min-h-[165px]"
             >
               <div>
                 <div className="flex items-center justify-between mb-4">
@@ -163,21 +223,21 @@ const Contact = () => {
                   <span className="text-[#3DDC84] text-xs font-mono font-bold group-hover:scale-110 transition-transform">EMAIL</span>
                 </div>
                 <h4 className="text-xs font-mono font-black text-slate-400 uppercase tracking-widest mb-1.5">Email Address</h4>
-                <p className="text-[15px] font-extrabold text-slate-200 group-hover:text-white transition-colors break-all leading-tight">
-                  badgujarhitesh1501@gmail.com
+                <p className="text-xs min-[380px]:text-[15px] font-extrabold text-slate-200 group-hover:text-white transition-colors break-all leading-tight">
+                  {personalInfo.email}
                 </p>
               </div>
-              <span className="text-[10px] font-black uppercase text-[#3DDC84] tracking-wider mt-5 opacity-0 group-hover:opacity-100 transition-all duration-200 flex items-center gap-1">
-                📋 Click to copy address
+              <span className="text-[10px] font-black uppercase text-[#3DDC84] tracking-wider mt-5 flex items-center gap-1.5">
+                <FiCopy className="h-3.5 w-3.5" aria-hidden="true" /> Copy email address
               </span>
-            </motion.div>
+            </motion.button>
 
             <motion.div 
               variants={fadeUpVariants}
               whileHover={{
                 ...cardHoverProps,
-                borderColor: "rgba(34,211,238,0.3)",
-                boxShadow: "0 30px 60px -15px rgba(0,0,0,0.8), 0 0 35px rgba(34,211,238,0.03)"
+                borderColor: "rgba(34,211,238,0.42)",
+                boxShadow: "0 30px 60px -15px rgba(0,0,0,0.8), 0 0 30px rgba(34,211,238,0.12)"
               }}
               className="backdrop-blur-xl bg-slate-900/40 border border-white/[0.06] rounded-3xl p-6 shadow-2xl transition-all duration-300 min-h-[165px] flex flex-col justify-between"
             >
@@ -188,7 +248,7 @@ const Contact = () => {
                 </div>
                 <h4 className="text-xs font-mono font-black text-slate-400 uppercase tracking-widest mb-1.5">Location</h4>
                 <p className="text-[15px] font-extrabold text-slate-200 leading-tight">
-                  Jalgaon, Maharashtra, India
+                  {personalInfo.location}
                 </p>
               </div>
               <span className="text-[10px] font-mono font-black text-cyan-400 tracking-wide mt-5 uppercase">
@@ -200,8 +260,8 @@ const Contact = () => {
               variants={fadeUpVariants}
               whileHover={{
                 ...cardHoverProps,
-                borderColor: "rgba(168,85,247,0.3)",
-                boxShadow: "0 30px 60px -15px rgba(0,0,0,0.8), 0 0 35px rgba(168,85,247,0.03)"
+                borderColor: "rgba(168,85,247,0.42)",
+                boxShadow: "0 30px 60px -15px rgba(0,0,0,0.8), 0 0 30px rgba(168,85,247,0.12)"
               }}
               className="backdrop-blur-xl bg-slate-900/40 border border-white/[0.06] rounded-3xl p-6 shadow-2xl transition-all duration-300 min-h-[165px] flex flex-col justify-between"
             >
@@ -216,7 +276,7 @@ const Contact = () => {
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#3DDC84] opacity-75"></span>
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-[#3DDC84]"></span>
                   </span>
-                  Available for Android Internships
+                  Available for Android Developer internships
                 </p>
               </div>
               <span className="text-[10px] font-mono font-black text-slate-500 uppercase tracking-widest mt-5">Open to Opportunity</span>
@@ -234,15 +294,14 @@ const Contact = () => {
             className="w-full backdrop-blur-xl bg-white/[0.01] border border-white/[0.04] rounded-3xl p-6 md:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 transition-all duration-300 shadow-lg mb-16"
           >
             <div>
-              <h4 className="text-lg font-black text-white tracking-tight mb-1">Curriculum Vitae / Resume</h4>
+              <h4 className="text-lg font-black text-white tracking-tight mb-1">Resume</h4>
               <p className="text-sm font-semibold text-slate-400 max-w-xl">
-                View my projects, technical skills, achievements, and Android development experience in a printable PDF document.
+                A one-page overview of my Android projects, technical skills, education, and achievements.
               </p>
             </div>
             <a 
-              href={`${import.meta.env.BASE_URL}hitesh_resume.pdf`}
-              download="hitesh_resume.pdf"
-              onClick={() => showToast("Resume Download Started")}
+              href={resumePdf}
+              download="Hitesh_Badgujar_Resume.pdf"
               className="px-6 py-3 bg-white/[0.02] hover:bg-white/[0.05] border border-white/10 hover:border-white/20 text-white text-xs font-black uppercase tracking-wider rounded-xl transition-all duration-200 flex items-center justify-center gap-2 shrink-0 group/dl"
             >
               <svg className="w-3.5 h-3.5 text-[#3DDC84] transition-transform group-hover/dl:translate-y-0.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
@@ -254,7 +313,7 @@ const Contact = () => {
 
           <motion.div variants={fadeUpVariants} className="w-full">
             <span className="text-xs font-mono tracking-widest text-slate-500 font-bold uppercase block mb-6">
-              🔗 PROFESSIONAL CLOUD CONDUITS
+              Professional Profiles
             </span>
             
           <div className="grid sm:grid-cols-3 gap-4 w-full">
@@ -262,20 +321,23 @@ const Contact = () => {
               { 
                 name: "LinkedIn", 
                 desc: "Connect professionally and view my experience.", 
-                path: "https://www.linkedin.com/in/hitesh-badgujar-b5b489346/", 
-                icon: <img src={linkedinLogo} alt="LinkedIn" className="w-5 h-5 object-contain" /> 
+                path: personalInfo.linkedin,
+                accent: "10,102,194",
+                icon: <FaLinkedin className="h-5 w-5" aria-hidden="true" />
               },
               { 
                 name: "GitHub", 
                 desc: "Explore my Android projects and repositories.", 
-                path: "https://github.com/Hitesh-1501", 
-                icon: <img src={githubLogo} alt="GitHub" className="w-5 h-5 object-contain filter invert" /> // Added "filter invert" in case your GitHub image is black and needs to be white on a dark theme
+                path: personalInfo.github,
+                accent: "203,213,225",
+                icon: <SiGithub className="h-5 w-5" aria-hidden="true" />
               },
               { 
                 name: "LeetCode", 
                 desc: "Follow my problem-solving and DSA journey.", 
-                path: "https://leetcode.com/u/hitesh_b1501/", 
-                icon: <img src={leetcodeLogo} alt="LeetCode" className="w-5 h-5 object-contain" /> 
+                path: personalInfo.leetcode,
+                accent: "241,135,24",
+                icon: <SiLeetcode className="h-5 w-5" aria-hidden="true" />
               }
             ].map((social) => (
               <motion.a 
@@ -285,20 +347,20 @@ const Contact = () => {
                 rel="noreferrer"
                 whileHover={{ 
                   y: -5, 
-                  scale: 1.025,
-                  borderColor: "rgba(255,255,255,0.12)", 
+                  scale: 1.01,
+                  borderColor: `rgba(${social.accent},0.4)`,
                   backgroundColor: "rgba(255,255,255,0.02)",
-                  boxShadow: "0 20px 40px -10px rgba(0,0,0,0.6)"
+                  boxShadow: `0 20px 40px -10px rgba(0,0,0,0.6), 0 0 25px rgba(${social.accent},0.1)`
                 }}
-                className="backdrop-blur-md bg-white/[0.01] border border-white/[0.03] rounded-2xl p-5 transition-all duration-300 flex flex-col justify-between min-h-[135px] group/s shadow-sm"
+                className="backdrop-blur-md bg-slate-900/30 border border-white/[0.06] rounded-2xl p-5 transition-all duration-300 flex flex-col justify-between min-h-[150px] group/s shadow-lg"
               >
                   <div className="flex items-center justify-between w-full">
                     <span className="text-sm font-extrabold text-slate-200 group-hover/s:text-white transition-colors">{social.name}</span>
-                    <div className="transition-transform group-hover/s:scale-110 duration-300">{social.icon}</div>
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg border transition-transform group-hover/s:scale-105 duration-300" style={{ color: `rgb(${social.accent})`, borderColor: `rgba(${social.accent},0.2)`, backgroundColor: `rgba(${social.accent},0.07)` }}>{social.icon}</div>
                   </div>
                   <p className="text-xs font-semibold text-slate-500 leading-relaxed mt-2">{social.desc}</p>
-                  <span className="text-[10px] font-mono font-black uppercase text-slate-400 tracking-wider mt-4 flex items-center gap-0.5 group-hover/s:text-white transition-colors">
-                    Visit Profile <span className="inline-block transition-transform group-hover/s:translate-x-0.5 group-hover/s:-translate-y-0.5">↗</span>
+                  <span className="text-[10px] font-mono font-black uppercase tracking-wider mt-4 flex items-center gap-1.5" style={{ color: `rgb(${social.accent})` }}>
+                    Visit Profile <FiExternalLink className="h-3 w-3 transition-transform group-hover/s:translate-x-0.5 group-hover/s:-translate-y-0.5" aria-hidden="true" />
                   </span>
                 </motion.a>
               ))}
@@ -306,6 +368,54 @@ const Contact = () => {
           </motion.div>
         </motion.div>
       </section>
+
+      {createPortal(<AnimatePresence>
+        {resumeOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 0.2 }}
+            className="fixed inset-0 z-[110] flex items-center justify-center bg-[#050914]/90 p-2 backdrop-blur-md sm:p-6"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) setResumeOpen(false);
+            }}
+          >
+            <motion.div
+              ref={dialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="resume-preview-title"
+              initial={{ opacity: 0, y: reduceMotion ? 0 : 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: reduceMotion ? 0 : 15 }}
+              transition={{ duration: reduceMotion ? 0 : 0.25 }}
+              className="flex max-h-[96dvh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#3DDC84]/20 bg-[#0b1120] shadow-[0_25px_90px_rgba(0,0,0,0.75)] sm:max-h-[94dvh]"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-3 sm:px-5">
+                <div>
+                  <h3 id="resume-preview-title" className="text-sm font-black text-white sm:text-base">Hitesh Badgujar — Resume</h3>
+                  <p className="text-xs text-slate-400">Public resume · 1 page</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button type="button" onClick={() => setResumeZoom((zoom) => Math.max(100, zoom - 25))} disabled={resumeZoom === 100} aria-label="Zoom out" className="rounded-lg border border-white/10 p-2 text-slate-200 hover:border-[#3DDC84]/40 disabled:cursor-not-allowed disabled:opacity-40"><FiMinus aria-hidden="true" /></button>
+                  <span className="min-w-10 text-center text-xs font-bold text-slate-300" aria-live="polite">{resumeZoom}%</span>
+                  <button type="button" onClick={() => setResumeZoom((zoom) => Math.min(250, zoom + 25))} disabled={resumeZoom === 250} aria-label="Zoom in" className="rounded-lg border border-white/10 p-2 text-slate-200 hover:border-[#3DDC84]/40 disabled:cursor-not-allowed disabled:opacity-40"><FiPlus aria-hidden="true" /></button>
+                  <button ref={closeButtonRef} type="button" onClick={() => setResumeOpen(false)} aria-label="Close resume preview" className="ml-1 rounded-lg border border-white/10 p-2 text-slate-200 hover:border-[#3DDC84]/40 hover:text-white"><FiX aria-hidden="true" /></button>
+                </div>
+              </div>
+              <div className="min-h-0 flex-1 overflow-auto bg-slate-200 p-2 sm:p-5">
+                <img
+                  src={resumeImage}
+                  alt="Hitesh Badgujar resume, page 1 of 1"
+                  className="mx-auto block h-auto max-w-none bg-white shadow-2xl"
+                  style={{ width: `${resumeZoom}%` }}
+                />
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>, document.body)}
 
 
       <AnimatePresence>
@@ -323,23 +433,25 @@ const Contact = () => {
         )}
       </AnimatePresence>
 
-      <footer className="w-full bg-[#070b14] border-t border-white/5 py-12 px-6">
+      <footer className="relative w-full overflow-hidden bg-[#070b14] border-t border-white/5 py-10 px-6">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#3DDC84]/40 to-transparent" />
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="text-center md:text-left">
-            <h5 className="text-base font-black text-white tracking-tight">Hitesh Jitendra Badgujar</h5>
+            <h5 className="text-base font-black text-white tracking-tight">Hitesh Badgujar</h5>
             <p className="text-xs font-semibold text-slate-500 mt-1">
-              Android Developer • Jalgaon, Maharashtra • 2027 Graduate
+              Android Developer • Jalgaon, Maharashtra • Expected graduation 2027
             </p>
           </div>
 
-          <div className="flex items-center gap-4 text-xs font-mono font-bold text-slate-600 select-none">
-            <span>&copy; {new Date().getFullYear()} ALL RIGHTS RESERVED</span>
+          <div className="flex items-center gap-4 text-xs font-mono font-bold text-slate-500 select-none">
+            <span>&copy; {new Date().getFullYear()} Hitesh Badgujar. All rights reserved.</span>
           </div>
 
           <button
+            type="button"
             onClick={scrollToTop}
-            className="p-3 bg-white/[0.01] hover:bg-white/[0.04] border border-white/10 hover:border-white/20 text-slate-400 hover:text-white rounded-xl transition-all group/up flex items-center gap-2 text-xs font-bold shadow-inner"
-            title="Scroll Back To Top Boundary Space"
+            className="p-3 bg-white/[0.02] hover:bg-[#3DDC84]/10 border border-white/10 hover:border-[#3DDC84]/30 text-slate-400 hover:text-white rounded-xl transition-all group/up flex items-center gap-2 text-xs font-bold shadow-inner"
+            title="Back to top"
           >
             <span>Back To Top</span>
             <svg className="w-3.5 h-3.5 transition-transform group-hover/up:-translate-y-0.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
@@ -348,7 +460,7 @@ const Contact = () => {
           </button>
         </div>
       </footer>
-    </>
+    </MotionConfig>
   );
 };
 
