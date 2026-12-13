@@ -1,44 +1,18 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { AnimatePresence, motion, useInView, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import { SiAndroid } from "react-icons/si";
-import analytics from "../assets/images/analytics.png";
-import trennex from "../assets/images/trennex-home.png";
-import devpilot from "../assets/images/devpilot-reports.png";
-import { featuredProjects } from "../data/portfolioData";
 import FloatingTech from "./FloatingTech";
 import ProfilePhoto from "./ProfilePhoto";
 
-const projects = [
-  { ...featuredProjects[0], screenshot: analytics, device: "phone", accent: "#5EE6A8", subtitle: "AI-Powered Personal Finance App", technologies: "Gemini AI • Firebase • Compose", labels: ["Kotlin", "Jetpack Compose", "Firebase", "Gemini AI"] },
-  { ...featuredProjects[1], screenshot: trennex, device: "phone", accent: "#2962FF", subtitle: "Full-Stack E-Commerce Platform", technologies: "Kotlin • Firebase • Room", labels: ["Kotlin", "XML", "Firebase", "Room Database"] },
-  { ...featuredProjects[2], screenshot: devpilot, device: "laptop", accent: "#8B5CF6", subtitle: "AI Engineering Execution Platform", technologies: "Python • FastAPI • LangGraph", labels: ["Python", "FastAPI", "PostgreSQL", "LangGraph"] },
-];
-
 const transition = { duration: 0.55, ease: [0.16, 1, 0.3, 1] };
 
-const PhoneMockup = () => {
+const PhoneMockup = ({ project, projects, heroActive, isHovered, onHoverChange, onVisibilityChange, isPaused, onPauseToggle }) => {
   const cardRef = useRef(null);
   const isInView = useInView(cardRef, { amount: 0.18 });
   const reduceMotion = useReducedMotion();
-  const [isTabVisible, setIsTabVisible] = useState(!document.hidden);
-  const [isHovered, setIsHovered] = useState(false);
-  const [isPaused, setIsPaused] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const project = projects[activeIndex];
-  const isActive = isInView && isTabVisible && !reduceMotion;
-  const shouldRotate = isActive && !isPaused && !isHovered;
+  const isActive = isInView && heroActive;
 
-  useEffect(() => {
-    const updateVisibility = () => setIsTabVisible(!document.hidden);
-    document.addEventListener("visibilitychange", updateVisibility);
-    return () => document.removeEventListener("visibilitychange", updateVisibility);
-  }, []);
-
-  useEffect(() => {
-    if (!shouldRotate) return undefined;
-    const timer = setInterval(() => setActiveIndex((current) => (current + 1) % projects.length), 3000);
-    return () => clearInterval(timer);
-  }, [shouldRotate, activeIndex]);
+  useEffect(() => { onVisibilityChange(isInView); }, [isInView, onVisibilityChange]);
 
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -54,7 +28,7 @@ const PhoneMockup = () => {
   };
 
   const handleMouseLeave = () => {
-    setIsHovered(false);
+    onHoverChange(false);
     x.set(0);
     y.set(0);
   };
@@ -64,14 +38,14 @@ const PhoneMockup = () => {
       const image = new Image();
       image.src = item.screenshot;
     });
-  }, []);
+  }, [projects]);
 
   return (
     <div
       ref={cardRef}
       className="relative w-full max-w-[540px] mx-auto z-10 lg:translate-x-4"
       onMouseMove={handleMouseMove}
-      onMouseEnter={() => { if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) setIsHovered(true); }}
+      onMouseEnter={() => { if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) onHoverChange(true); }}
       onMouseLeave={handleMouseLeave}
       aria-label="Featured project showcase"
     >
@@ -150,7 +124,7 @@ const PhoneMockup = () => {
       {!reduceMotion && (
         <button
           type="button"
-          onClick={() => setIsPaused((paused) => !paused)}
+          onClick={onPauseToggle}
           aria-pressed={isPaused}
           className="sr-only focus:not-sr-only focus:absolute focus:bottom-0 focus:left-1/2 focus:z-50 focus:-translate-x-1/2 focus:rounded-lg focus:bg-[#0b0f19] focus:px-4 focus:py-2 focus:text-sm focus:text-white focus:outline focus:outline-2 focus:outline-[#3DDC84]"
         >

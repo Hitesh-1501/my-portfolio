@@ -90,13 +90,13 @@ const skillCategories = [
     hoverColor: "34,211,238",
     revealDirection: "left",
     skills: [
-      { name: "JUnit", level: "Strong", glowColor: "rgba(34,211,238,0.15)" },
-      { name: "Pytest", level: "Strong", glowColor: "rgba(34,211,238,0.15)" },
-      { name: "Unit Testing", level: "Strong", glowColor: "rgba(34,211,238,0.15)" },
-      { name: "Integration Testing", level: "Strong", glowColor: "rgba(34,211,238,0.15)" },
-      { name: "Regression Testing", level: "Strong", glowColor: "rgba(34,211,238,0.15)" },
-      { name: "Firebase Emulator Suite", level: "Strong", glowColor: "rgba(255,202,40,0.15)" },
-      { name: "Debugging", level: "Strong", glowColor: "rgba(34,211,238,0.15)" }
+      { name: "JUnit", level: "Basic", glowColor: "rgba(34,211,238,0.15)" },
+      { name: "Pytest", level: "Basic", glowColor: "rgba(34,211,238,0.15)" },
+      { name: "Unit Testing", level: "Basic", glowColor: "rgba(34,211,238,0.15)" },
+      { name: "Integration Testing", level: "Basic", glowColor: "rgba(34,211,238,0.15)" },
+      { name: "Regression Testing", level: "Basic", glowColor: "rgba(34,211,238,0.15)" },
+      { name: "Firebase Emulator Suite", level: "Basic", glowColor: "rgba(255,202,40,0.15)" },
+      { name: "Debugging", level: "Basic", glowColor: "rgba(34,211,238,0.15)" }
     ]
   },
   {
@@ -128,6 +128,8 @@ const getLevelBadgeStyles = (level) => {
       return "bg-cyan-500/10 text-cyan-400 border-cyan-500/20";
     case "Learning": 
       return "bg-amber-500/10 text-amber-400 border-amber-500/20";
+    case "Basic":
+      return "bg-slate-500/10 text-slate-400 border-slate-500/20";
     default: 
       return "bg-slate-500/10 text-slate-400 border-slate-500/20";
   }

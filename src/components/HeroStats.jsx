@@ -25,7 +25,7 @@ const ActivityCard = ({ title, href, icon: Icon, color, streak, total, totalLabe
     target="_blank"
     rel="noreferrer"
     whileHover={active ? { y: -5 } : undefined}
-    className="group relative min-h-[154px] overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4 backdrop-blur-md transition-[border-color,background-color,box-shadow] duration-300 hover:bg-white/[0.045]"
+    className="group relative flex min-h-[166px] flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.035] p-4 backdrop-blur-md transition-[border-color,background-color,box-shadow] duration-300 hover:bg-white/[0.05]"
     style={{ "--card-accent": color }}
     onMouseEnter={(event) => { event.currentTarget.style.borderColor = `${color}70`; event.currentTarget.style.boxShadow = `0 14px 38px ${color}13`; }}
     onMouseLeave={(event) => { event.currentTarget.style.borderColor = ""; event.currentTarget.style.boxShadow = ""; }}
@@ -46,18 +46,20 @@ const ActivityCard = ({ title, href, icon: Icon, color, streak, total, totalLabe
         </motion.span>
       )}
     </div>
-    <div className="relative mt-4 flex items-end justify-between gap-3">
-      <div>
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500">Current streak</p>
+    <div className="relative mt-4 grid grid-cols-2 gap-3">
+      <div className="min-w-0">
+        <p className="min-h-7 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Current streak</p>
         <p className="mt-1 text-2xl font-black leading-none" style={{ color }}>{streak === null ? "—" : streak}<span className="ml-1 text-xs font-semibold text-slate-400">days</span></p>
       </div>
-      <div className="text-right">
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{totalLabel}</p>
-        {periodLabel && <p className="text-[9px] font-semibold uppercase tracking-wider text-slate-500">{periodLabel}</p>}
+      <div className="min-w-0 text-right">
+        <div className="min-h-7">
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">{totalLabel}</p>
+          {periodLabel && <p className="text-[9px] font-semibold uppercase tracking-wider text-slate-500">{periodLabel}</p>}
+        </div>
         <p className="mt-1 text-lg font-black leading-none text-slate-100">{total === null ? "—" : total.toLocaleString("en-IN")}</p>
       </div>
     </div>
-    <p className="relative mt-4 border-t border-white/[0.06] pt-2.5 text-[10px] font-medium text-slate-500">{status}</p>
+    <p className="relative mt-auto border-t border-white/[0.06] pt-2.5 text-[10px] font-medium text-slate-400">{status}</p>
   </motion.a>
 );
 
