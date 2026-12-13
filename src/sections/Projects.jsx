@@ -8,6 +8,7 @@ const projectData = [
     tagline: "AI-Powered Personal Finance Management Application",
     category: "aiml",
     tag: "Featured Project",
+    accent: "purple",
     description: "A modern Android application built with Kotlin and Jetpack Compose that helps users manage expenses, analyze spending patterns, track budgets, automate recurring payments, scan receipts using AI, and synchronize data securely with Firebase.",
     tech: ["Kotlin", "Jetpack Compose", "Material Design 3", "Room Database", "WorkManager", "Firebase", "Gemini AI", "Vico Charts"],
     metrics: { "AI Engine": "Gemini Receipt Vision", "Storage Core": "Firebase Firestore Cloud" },
@@ -20,10 +21,25 @@ const projectData = [
     tagline: "Modern Android E-Commerce Application",
     category: "android",
     tag: "Featured Project",
+    accent: "green",
     description: "A native Android e-commerce application that enables users to browse products, search categories, manage wishlists, save collections, authenticate with phone OTP, and manage delivery addresses using Google Maps and Places APIs.",
     tech: ["Kotlin", "Android SDK", "XML", "Firebase Auth", "Room Database", "Retrofit", "Google Maps & Places", "Coroutines"],
     metrics: { "Auth System": "Secure Phone OTP Layer", "Maps Utility": "Live Google Places API" },
     github: "https://github.com/Hitesh-1501/Trennex-App",
+    isFeatured: true
+  },
+  {
+    id: "featured-3",
+    title: "DevPilot",
+    tagline: "AI Engineering Execution Platform",
+    category: "website",
+    tag: "Featured Project",
+    accent: "sky",
+    architectureLabel: "Reviewable AI Workflow",
+    description: "A final-year team project connecting authorized GitHub context to issue analysis, versioned plans, reviewable code proposals, validation evidence, and reports. Publication requires separate human approval; live provider and publication checks remain pending.",
+    tech: ["Python", "FastAPI", "GitHub OAuth", "Pytest", "PostgreSQL", "LangGraph", "React", "TypeScript"],
+    metrics: { "Project Role": "Python Backend Developer", "Core Workflow": "Versioned Plans & Human Approval" },
+    github: "https://github.com/Hitesh-1501/DevPilot",
     isFeatured: true
   },
   {
@@ -89,6 +105,33 @@ const projectData = [
   }
 ];
 
+const featuredAccentThemes = {
+  purple: {
+    glow: "rgba(168,85,247,0.3)",
+    border: "group-hover:border-purple-500/30",
+    text: "text-purple-400",
+    badge: "bg-purple-500 text-white shadow-purple-500/20",
+    asset: "text-purple-400 border-purple-500/30",
+    dot: "bg-purple-400"
+  },
+  green: {
+    glow: "rgba(61,220,132,0.35)",
+    border: "group-hover:border-[#3DDC84]/40",
+    text: "text-[#3DDC84]",
+    badge: "bg-[#3DDC84] text-black shadow-[#3DDC84]/20",
+    asset: "text-[#3DDC84] border-[#3DDC84]/30",
+    dot: "bg-[#3DDC84]"
+  },
+  sky: {
+    glow: "rgba(14,165,233,0.3)",
+    border: "group-hover:border-sky-500/30",
+    text: "text-sky-400",
+    badge: "bg-sky-500 text-white shadow-sky-500/20",
+    asset: "text-sky-400 border-sky-500/30",
+    dot: "bg-sky-400"
+  }
+};
+
 const Projects = () => {
   const [filter, setFilter] = useState("all");
 
@@ -125,6 +168,7 @@ const Projects = () => {
           { id: "all", label: "All Projects" },
           { id: "android", label: "Android Apps" },
           { id: "aiml", label: "AI Apps" },
+          { id: "website", label: "Websites" },
           { id: "uiux", label: "UI/UX Design" }
         ].map((tab) => (
           <button
@@ -146,17 +190,15 @@ const Projects = () => {
         ))}
       </div>
 
-      {filter === "all" && (
+      {filteredProjects.some(project => project.isFeatured) && (
         <div className="mb-16 flex flex-col gap-6">
           <span className="text-xs font-mono tracking-widest text-slate-500 font-bold uppercase block">
             ⭐ STAR FEATURED PROJECTS
           </span>
           <div className="grid lg:grid-cols-2 gap-8 w-full items-stretch">
-            {projectData.filter(p => p.isFeatured).map((project) => {
+            {filteredProjects.filter(p => p.isFeatured).map((project) => {
               const isFeaturedAI = project.category === "aiml";
-              const glowTheme = isFeaturedAI ? "rgba(168,85,247,0.3)" : "rgba(61,220,132,0.35)";
-              const themeBorder = isFeaturedAI ? "group-hover:border-purple-500/30" : "group-hover:border-[#3DDC84]/40";
-              const themeText = isFeaturedAI ? "text-purple-400" : "text-[#3DDC84]";
+              const theme = featuredAccentThemes[project.accent];
 
               return (
                 <motion.div
@@ -167,21 +209,19 @@ const Projects = () => {
                   transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
                   whileHover={{ 
                     y: -6,
-                    boxShadow: `0 35px 70px -15px rgba(0,0,0,0.8), 0 0 40px ${glowTheme}`
+                    boxShadow: `0 35px 70px -15px rgba(0,0,0,0.8), 0 0 40px ${theme.glow}`
                   }}
-                  className={`backdrop-blur-xl bg-gradient-to-b from-slate-900/60 to-slate-900/20 border border-white/[0.08] rounded-3xl p-6 md:p-8 transition-all duration-500 shadow-2xl relative overflow-hidden flex flex-col justify-between group ${themeBorder}`}
+                  className={`backdrop-blur-xl bg-gradient-to-b from-slate-900/60 to-slate-900/20 border border-white/[0.08] rounded-3xl p-6 md:p-8 transition-all duration-500 shadow-2xl relative overflow-hidden flex flex-col justify-between group ${theme.border} ${filter === "all" && project.id === "featured-3" ? "lg:col-span-2 lg:w-1/2 lg:justify-self-center" : ""}`}
                 >
                   <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-white/15 to-transparent" />
                   
                   <div>
-                    <div className="flex justify-between items-center mb-4">
-                      <span className={`text-[10px] font-mono font-black uppercase tracking-wider px-3 py-1 rounded-md shadow-md ${
-                        isFeaturedAI ? "bg-purple-500 text-white shadow-purple-500/20" : "bg-[#3DDC84] text-black shadow-[#3DDC84]/20"
-                      }`}>
+                    <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
+                      <span className={`text-[10px] font-mono font-black uppercase tracking-wider px-3 py-1 rounded-md shadow-md ${theme.badge}`}>
                         {project.tag}
                       </span>
-                      <span className={`text-xs font-mono font-bold uppercase tracking-wider ${themeText}`}>
-                        {isFeaturedAI ? "INTELLIGENT SCALED ARCH" : "NATIVE SYSTEM ARCH"}
+                      <span className={`ml-auto text-right text-xs font-mono font-bold uppercase tracking-wider ${theme.text}`}>
+                        {project.architectureLabel || (isFeaturedAI ? "INTELLIGENT SCALED ARCH" : "NATIVE SYSTEM ARCH")}
                       </span>
                     </div>
 
@@ -208,7 +248,7 @@ const Projects = () => {
                   <div>
                     <div className="flex flex-wrap gap-1.5 mb-6">
                       {project.tech.map((item) => (
-                        <span key={item} className={`text-[10px] md:text-xs font-bold bg-white/[0.02] border border-white/[0.04] px-2.5 py-1 rounded-lg ${themeText}`}>
+                        <span key={item} className={`text-[10px] md:text-xs font-bold bg-white/[0.02] border border-white/[0.04] px-2.5 py-1 rounded-lg ${theme.text}`}>
                           {item}
                         </span>
                       ))}
@@ -221,11 +261,9 @@ const Projects = () => {
                         </svg>
                         <span>Source Repository</span>
                       </a>
-                      <span className={`text-[10px] font-mono font-black uppercase tracking-wider px-2 py-0.5 rounded border border-dashed flex items-center gap-1.5 ${
-                        isFeaturedAI ? "text-purple-400 border-purple-500/30" : "text-[#3DDC84] border-[#3DDC84]/30"
-                      }`}>
+                      <span className={`text-[10px] font-mono font-black uppercase tracking-wider px-2 py-0.5 rounded border border-dashed flex items-center gap-1.5 ${theme.asset}`}>
                         <span>Featured Asset</span>
-                        <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${isFeaturedAI ? "bg-purple-400" : "bg-[#3DDC84]"}`} />
+                        <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${theme.dot}`} />
                       </span>
                     </div>
                   </div>

@@ -1,66 +1,63 @@
 import { motion } from "framer-motion";
-import { SiAndroid, SiKotlin, SiFirebase } from "react-icons/si";
+import { FiDatabase } from "react-icons/fi";
+import {
+  SiFastapi, SiFirebase, SiGooglegemini, SiJetpackcompose,
+  SiKotlin, SiLanggraph, SiPostgresql, SiPython, SiXml,
+} from "react-icons/si";
 
-const techs = [
-  {
-    icon: <SiAndroid />,
-    label: "Android",
-    position: "top-24 -right-16 md:-right-20",
-    color: "text-[#3DDC84]",
-    border: "border-[#3DDC84]/30",
-    shadowColor: "rgba(61,220,132,"
-  },
-  {
-    icon: <SiKotlin />,
-    label: "Kotlin",
-    position: "top-56 -right-20 md:-right-24", 
-    color: "text-[#7F52FF]",
-    border: "border-[#7F52FF]/30",
-    shadowColor: "rgba(127,82,255,"
-  },
-  {
-    icon: <SiFirebase />,
-    label: "Firebase",
-    position: "bottom-36 -left-16 md:-left-20",
-    color: "text-[#FFCA28]",
-    border: "border-[#FFCA28]/30",
-    shadowColor: "rgba(255,202,40,"
-  },
-];
+const technologies = {
+  Kotlin: { icon: SiKotlin, color: "#a277ff" },
+  "Jetpack Compose": { icon: SiJetpackcompose, color: "#86a7ff" },
+  Firebase: { icon: SiFirebase, color: "#ffca28" },
+  "Gemini AI": { icon: SiGooglegemini, color: "#9abaff" },
+  XML: { icon: SiXml, color: "#e9edf3" },
+  "Room Database": { icon: FiDatabase, color: "#8bd2ff" },
+  Python: { icon: SiPython, color: "#ffd43b" },
+  FastAPI: { icon: SiFastapi, color: "#42c6a6" },
+  PostgreSQL: { icon: SiPostgresql, color: "#76a9d4" },
+  LangGraph: { icon: SiLanggraph, color: "#f2f3f6" },
+};
 
-const FloatingTech = () => {
-  return (
-    <>
-      {techs.map((tech, index) => (
+const positions = {
+  phone: [
+    "top-[12%] right-0 sm:-right-8 xl:-right-10",
+    "top-[32%] right-0 sm:-right-12 xl:-right-16",
+    "bottom-[21%] left-0 sm:-left-10 xl:-left-12",
+    "bottom-[7%] right-0 sm:-right-10 xl:-right-12",
+  ],
+  laptop: [
+    "top-[6%] right-0 xl:-right-8",
+    "top-[32%] right-0 xl:-right-12",
+    "bottom-[28%] left-0 xl:-left-10",
+    "bottom-[5%] right-0 xl:-right-10",
+  ],
+};
+
+const FloatingTech = ({ labels, accent, active, device }) => (
+  <>
+    {labels.map((label, index) => {
+      const { icon: Icon, color } = technologies[label];
+      return (
         <motion.div
-          key={tech.label}
-          animate={{
-            y: [-8, 8, -8],
-            rotate: [-3, 3, -3],
-            scale: [1, 1.05, 1],
-            boxShadow: [
-              `0 4px 12px ${tech.shadowColor}0.1)`,
-              `0 12px 24px ${tech.shadowColor}0.25)`,
-              `0 4px 12px ${tech.shadowColor}0.1)`
-            ]
-          }}
-          transition={{
-            duration: 5 + index,
-            repeat: Infinity,
-            ease: "easeInOut"
-          }}
-          className={`absolute ${tech.position} z-40 rounded-full`}
+          key={index}
+          data-tech-label={label}
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={active ? { opacity: 1, y: [-6, 6, -6], rotate: [-2, 2, -2], scale: [1, 1.03, 1] } : { opacity: 1, y: 0, rotate: 0, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.9 }}
+          transition={{ duration: active ? 5 + index * 0.4 : 0.2, repeat: active ? Infinity : 0, ease: "easeInOut" }}
+          className={`absolute ${positions[device][index]} z-40 rounded-full transition-[top,right,bottom,left] duration-500`}
         >
-          <div className="flex items-center gap-2 px-4 py-2 rounded-full backdrop-blur-xl bg-black/75 border style-inject ${tech.border}">
-            <div className={tech.color}>{tech.icon}</div>
-            <span className={`text-sm font-semibold tracking-wide ${tech.color}`}>
-              {tech.label}
-            </span>
+          <div
+            className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full backdrop-blur-xl bg-black/75 border shadow-lg transition-[border-color,box-shadow] duration-700"
+            style={{ borderColor: `${color}66`, boxShadow: `0 8px 20px ${accent}2b, 0 4px 12px ${color}22` }}
+          >
+            <Icon style={{ color }} aria-hidden="true" />
+            <span className="text-[10px] min-[380px]:text-xs md:text-sm font-semibold tracking-wide whitespace-nowrap" style={{ color }}>{label}</span>
           </div>
         </motion.div>
-      ))}
-    </>
-  );
-};
+      );
+    })}
+  </>
+);
 
 export default FloatingTech;

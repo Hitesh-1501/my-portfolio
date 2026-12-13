@@ -3,21 +3,21 @@ name: Deploy Portfolio to GitHub Pages
 on:
   push:
     branches:
-      - main          # auto-deploys every time you push to main
-  workflow_dispatch:  # also lets you trigger manually from the Actions tab
+      - main
+      - feature/portfolio-redesign
+  pull_request:
+    branches:
+      - main
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
 
 jobs:
-  build:
-    name: Build
+  validate:
+    name: Lint and build
     runs-on: ubuntu-latest
 
     steps:
@@ -33,24 +33,38 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Lint project
+        run: npm run lint
+
+      - name: Refresh developer statistics
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: node scripts/update-developer-stats.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          STATS_URL: https://hitesh-1501.github.io/my-portfolio/developer-stats.json
+
       - name: Build project
         run: npm run build
-        # If your repo is at https://YOUR_USERNAME.github.io/YOUR_REPO_NAME/
-        # Vite needs the base path. Set it here so you don't change vite.config.js.
         env:
-          # Replace "portfolio" with your actual GitHub repo name
-          # e.g. if repo is github.com/Hitesh-1501/my-portfolio → base = /my-portfolio/
           VITE_BASE_PATH: /my-portfolio/
 
       - name: Upload build artifact
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./dist   # Vite outputs to ./dist by default
+          path: ./dist
 
   deploy:
     name: Deploy
-    needs: build
+    needs: validate
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
 
     environment:
       name: github-pages
